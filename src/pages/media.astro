@@ -474,8 +474,8 @@ const breadcrumbLd = {
 
       let lastFocusedTrigger = null;
 
-      // Trailers play with YouTube captions off: cc_load_policy=0 stops them auto-loading, and the captions module is unloaded once the player is ready (needs enablejsapi=1).
-      function ytCaptionsOff(f){if(!f)return;var s=function(){try{var w=f.contentWindow;w.postMessage('{"event":"listening","id":1}','*');w.postMessage('{"event":"command","func":"unloadModule","args":["captions"]}','*');w.postMessage('{"event":"command","func":"unloadModule","args":["cc"]}','*');}catch(e){}};f.addEventListener('load',function(){[600,1500,3000,6000].forEach(function(t){setTimeout(s,t)})});}
+      // Trailers play with YouTube captions off: cc_load_policy=0 asks YouTube not to load them, and whenever the player reports that its captions module has loaded (or playback starts) we switch the track off and unload it. Needs enablejsapi=1.
+      function ytCaptionsOff(f){if(!f)return;var send=function(o){try{o.id=1;o.channel='widget';f.contentWindow.postMessage(JSON.stringify(o),'*');}catch(e){}};var kill=function(){send({event:'command',func:'setOption',args:['captions','track',{}]});send({event:'command',func:'unloadModule',args:['captions']});send({event:'command',func:'unloadModule',args:['cc']});};var hello=function(){send({event:'listening'});};window.addEventListener('message',function(e){if(e.source!==f.contentWindow||typeof e.data!=='string')return;var d;try{d=JSON.parse(e.data);}catch(x){return;}if(d.event==='apiInfoDelivery'&&d.info&&d.info.namespaces&&d.info.namespaces.indexOf('captions')>-1&&d.info.captions&&d.info.captions.track&&d.info.captions.track.languageCode){kill();}else if(d.event==='onStateChange'||(d.event==='infoDelivery'&&d.info&&d.info.playerState===1)){kill();}});f.addEventListener('load',function(){hello();[300,1000,2500].forEach(function(t){setTimeout(hello,t)});var n=0,iv=setInterval(function(){kill();if(++n>=20)clearInterval(iv);},1500);});}
       ytCaptionsOff(iframe);
 
       function openModal(youtubeId, label) {
