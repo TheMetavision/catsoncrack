@@ -4,6 +4,14 @@ import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import { localImg, localSrcset, socialImg } from '../lib/sanityImage';
 
+// Cloudflare Turnstile (spam defence, Dec 2026). The site key is public and is
+// baked in at BUILD time, the same variable /returns uses: changing it in
+// Netlify needs a redeploy. /api/contact refuses submissions without a token.
+const TURNSTILE_SITE_KEY = import.meta.env.TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || '';
+if (!TURNSTILE_SITE_KEY) {
+  console.warn('[contact] TURNSTILE_SITE_KEY is not set - the form renders without Turnstile and /api/contact will refuse its submissions.');
+}
+
 const HERO_IMG = '/images/contact/hero-hq.webp'; // 2400x1600: Penny, Gizmo, Whiskers and Terry running the message HQ
 
 const infoEmail = 'info@catsoncrack.co.uk';
@@ -89,6 +97,30 @@ const faqs = [
               <textarea id="message" name="message" class="form-input form-textarea" placeholder="Your message..." required aria-describedby="message-error"></textarea>
               <p class="field-error" id="message-error" hidden>Write us a message.</p>
             </div>
+
+            {TURNSTILE_SITE_KEY && (
+              <div class="form-group">
+                <div
+                  class="cf-turnstile contact-turnstile"
+                  data-sitekey={TURNSTILE_SITE_KEY}
+                  data-theme="dark"
+                  data-action="contact"
+                  data-response-field-name="cf-turnstile-response"
+                ></div>
+                <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+              </div>
+            )}
+
+            {/* Bot traps, kept as the last fields so autofill never groups them
+                with name/email (CSC lost real enquiries that way). Off-screen
+                wrapper rather than display:none, a meaningless name, and out of
+                the tab order and accessibility tree. Astro comment so the note
+                never ships in the page. */}
+            <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
+              <label for="coc-extra-note">Extra note</label>
+              <input type="text" id="coc-extra-note" name="coc_extra_note" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            </div>
+            <input type="hidden" name="coc_ts_load" id="coc-ts-load" value="" />
 
             {/* Disabled until the page script is listening: a press before then
                 was a native GET that put the message in the URL. */}
@@ -228,6 +260,19 @@ const faqs = [
       const retryBtn = document.getElementById('formRetry');
       const sendAnotherBtn = document.getElementById('formSendAnother');
       const errorDetail = document.getElementById('formErrorDetail');
+      const turnstileWidget = form.querySelector('.cf-turnstile') as HTMLElement | null;
+      const tsLoad = document.getElementById('coc-ts-load') as HTMLInputElement | null;
+      // Load stamp for the time-to-submit check (same clock as the submit stamp).
+      if (tsLoad) tsLoad.value = String(Date.now());
+      const turnstileToken = () =>
+        (form.querySelector('input[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value?.trim() || '';
+      // A Turnstile token is single-use, so every attempt gets a fresh one.
+      const resetTurnstile = () => {
+        const ts = (window as any).turnstile;
+        if (turnstileWidget && ts && typeof ts.reset === 'function') {
+          try { ts.reset(turnstileWidget); } catch { /* not rendered yet */ }
+        }
+      };
 
       const setSending = (on: boolean) => {
         if (sendText) sendText.style.display = on ? 'none' : 'inline';
@@ -310,6 +355,10 @@ const faqs = [
         if (inFlight || sent) return;
         showResult(null);
         if (!validateFields()) return;
+        if (turnstileWidget && !turnstileToken()) {
+          showResult('error', 'Please wait for the anti-spam check under the message box to finish, then press Send again.');
+          return;
+        }
         inFlight = true;
         setSending(true);
 
@@ -321,6 +370,10 @@ const faqs = [
           subject: topic ? `Cats On Crack - ${topic}` : 'Cats On Crack - General',
           message: String(fd.get('message') || '').trim(),
           botcheck: fd.get('botcheck') ? 'on' : '',
+          coc_extra_note: String(fd.get('coc_extra_note') || ''),
+          coc_ts_load: String(fd.get('coc_ts_load') || ''),
+          coc_ts_submit: String(Date.now()),
+          turnstileToken: turnstileToken(),
           pageUri: window.location.href,
         };
 
@@ -343,6 +396,7 @@ const faqs = [
         } finally {
           inFlight = false;
           setSending(false);
+          resetTurnstile();
         }
       });
 
@@ -518,4 +572,5 @@ const faqs = [
     .contact-hero { min-height: calc(var(--nav-h, 108px) + min(42.7vw, 780px)); align-items: center; padding-bottom: 40px; }
     .contact-hero__img { width: 64%; object-position: 50% 40%; }
   }
+  .contact-turnstile { min-height: 65px; }
 </style>
