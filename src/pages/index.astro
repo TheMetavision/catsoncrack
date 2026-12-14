@@ -75,12 +75,12 @@ const anyBookPending = books.some((b) => !b.buyUrl);
 // cropped tighter centrally (src/lib/characterFraming.ts).
 const SAN = 'https://cdn.sanity.io/images/8ksun996/production/';
 const CREW = [
-	{ slug: 'toothless-terry', name: 'Toothless Terry', role: 'The Scheme Engine', img: SAN + '6ea82b36b644f6617cc75e5730861caa10b58d80-1360x2048.png', quote: "Here's the thing about problems, pal — a problem is just a deal that hasn't been structured yet." },
-	{ slug: 'whiskers-mcscruff', name: 'Whiskers McScruff', role: 'The Leader', img: SAN + '9e2b9500ec42627c2eb308e90df43ff29efb3019-1382x2048.png', quote: "Chaos is the cure. I've said it before. I've said it to the bins. The bins agree with me." },
+	{ slug: 'toothless-terry', name: 'Toothless Terry', role: 'The Scheme Engine', img: SAN + '6a1a45e5be6becd11517ca7b89e870a7f864390b-1360x2048.png', quote: "Here's the thing about problems, pal — a problem is just a deal that hasn't been structured yet." },
+	{ slug: 'whiskers-mcscruff', name: 'Whiskers McScruff', role: 'The Leader', img: SAN + 'e20165d53e3fe05d5d60c7594561b9ab060a9b3e-1360x2048.png', quote: "Chaos is the cure. I've said it before. I've said it to the bins. The bins agree with me." },
 	{ slug: 'luna-the-loner', name: 'Luna the Loner', role: 'The Ghost', img: SAN + '22e9051a629e1a028cadc5cea55e61cab8d63a09-2764x4096.png', quote: "I don't have opinions about your plan. I have information." },
-	{ slug: 'chubby-cheeks', name: 'Chubby Cheeks', role: 'The Scaredy Cat', img: SAN + '60f12117d6eca0a848c6f81020cb8f1b6e3388c0-2764x4096.png', quote: "I'm not scared. I'm standing behind you in case you need someone standing behind you." },
-	{ slug: 'gizmo-the-genius', name: 'Gizmo the Genius', role: 'The Inventor', img: SAN + '9546e700688a66a42947b6b79a16e78b00f02e86-2764x4096.png', quote: "Now, the beautiful thing about this is — oh, that's interesting. Actually, everyone move." },
-	{ slug: 'trixie-the-trickster', name: 'Trixie the Trickster', role: 'The Artist', img: SAN + '5736fef4e970e07e388db618ec9445ee8daefa1b-2764x4096.png', quote: "I don't make mistakes. I make unexpectedly vivid decisions." },
+	{ slug: 'chubby-cheeks', name: 'Chubby Cheeks', role: 'The Scaredy Cat', img: SAN + '93c3af01252c138fcd23dae0369c9a2776ba0d77-1360x2048.png', quote: "I'm not scared. I'm standing behind you in case you need someone standing behind you." },
+	{ slug: 'gizmo-the-genius', name: 'Gizmo the Genius', role: 'The Inventor', img: SAN + 'adfd6cc18ea7d17e0965a9462961e138747630d3-1360x2048.png', quote: "Now, the beautiful thing about this is — oh, that's interesting. Actually, everyone move." },
+	{ slug: 'trixie-the-trickster', name: 'Trixie the Trickster', role: 'The Artist', img: SAN + 'd6f662230f8bf2acd0c35c921e72232846ac9766-1360x2048.png', quote: "I don't make mistakes. I make unexpectedly vivid decisions." },
 ];
 ---
 
@@ -92,8 +92,8 @@ const CREW = [
 			<div class="hero-urban-bg"></div>
 			<img
 				class="hero-scene"
-				src={localImg('/images/home-hero-core-six-v2.webp', 1600)}
-				srcset={localSrcset('/images/home-hero-core-six-v2.webp', 1920, 2400)}
+				src={localImg('/images/home-hero-core-six-v6.webp', 1600)}
+				srcset={localSrcset('/images/home-hero-core-six-v6.webp', 1920, 2400)}
 				sizes="(min-width: 1025px) 64vw, 100vw"
 				width="2400"
 				height="1620"
@@ -280,7 +280,7 @@ const CREW = [
 					if (!wrap) return;
 					wrap.addEventListener('click', function () {
 						wrap.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + trailerId + '?autoplay=1&rel=0&cc_load_policy=0&enablejsapi=1" title="Cats On Crack trailer" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border-radius:12px;"></iframe>';
-						function ytCaptionsOff(f){if(!f)return;var s=function(){try{var w=f.contentWindow;w.postMessage('{"event":"listening","id":1}','*');w.postMessage('{"event":"command","func":"unloadModule","args":["captions"]}','*');w.postMessage('{"event":"command","func":"unloadModule","args":["cc"]}','*');}catch(e){}};f.addEventListener('load',function(){[600,1500,3000,6000].forEach(function(t){setTimeout(s,t)})});}
+						function ytCaptionsOff(f){if(!f)return;var send=function(o){try{o.id=1;o.channel='widget';f.contentWindow.postMessage(JSON.stringify(o),'*');}catch(e){}};var kill=function(){send({event:'command',func:'setOption',args:['captions','track',{}]});send({event:'command',func:'unloadModule',args:['captions']});send({event:'command',func:'unloadModule',args:['cc']});};var hello=function(){send({event:'listening'});};window.addEventListener('message',function(e){if(e.source!==f.contentWindow||typeof e.data!=='string')return;var d;try{d=JSON.parse(e.data);}catch(x){return;}if(d.event==='apiInfoDelivery'&&d.info&&d.info.namespaces&&d.info.namespaces.indexOf('captions')>-1&&d.info.captions&&d.info.captions.track&&d.info.captions.track.languageCode){kill();}else if(d.event==='onStateChange'||(d.event==='infoDelivery'&&d.info&&d.info.playerState===1)){kill();}});f.addEventListener('load',function(){hello();[300,1000,2500].forEach(function(t){setTimeout(hello,t)});var n=0,iv=setInterval(function(){kill();if(++n>=20)clearInterval(iv);},1500);});}
 						ytCaptionsOff(wrap.querySelector('iframe'));
 						wrap.querySelector('iframe')?.focus();
 					});
@@ -492,8 +492,8 @@ const CREW = [
 				<div class="newsletter-content fade-up">
 					<div class="newsletter-image">
 						<img
-							src="/images/coc-pipes.jpg"
-							alt="Gizmo the Genius with a sparking gadget in a Meowtown alley"
+							src="/images/home-newsletter-penny.jpg"
+							alt="Penny the Pigeon whispering gossip on a mooring bollard by the Canal Stretch at sunset"
 						/>
 					</div>
 					<div class="newsletter-text">
